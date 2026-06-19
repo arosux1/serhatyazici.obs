@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ student.full_name }} — Öğrenci Profili{% endblock %}
+{% block page_title %}Öğrenci Profili{% endblock %}
+{% block page_subtitle %}{{ student.full_name }} — {{ student.student_no or '' }}{% endblock %}
+
+{% block header_actions %}
+<a href="{{ url_for('academic_dashboard') }}" class="btn btn-outline btn-sm">
+    <i class="fa-solid fa-arrow-left"></i> Geri
+</a>
+{% endblock %}
+
+{% block content %}
+
+<div class="breadcrumb animate-in">
+    <a href="{{ url_for('academic_dashboard') }}"><i class="fa-solid fa-house"></i></a>
+    <span class="sep"><i class="fa-solid fa-chevron-right" style="font-size:.65rem;"></i></span>
+    <span class="current">{{ student.full_name }}</span>
+</div>
+
+<div style="display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:start;">
+
+    <!-- Student Info Card -->
+    <div>
+        <div class="card animate-in">
+            <div class="card-body" style="text-align:center;padding:28px 24px;">
+                <div style="width:72px;height:72px;border-radius:50%;background:var(--primary);
+                            display:flex;align-items:center;justify-content:center;
+                            font-size:1.6rem;font-weight:800;color:#fff;margin:0 auto 16px;">
+                    {{ student.name[0] }}{{ student.surname[0] }}
+                </div>
+                <div style="font-size:1.1rem;font-weight:700;color:var(--text-primary);">
+                    {{ student.full_name }}
+                </div>
+                <div style="margin-top:6px;">
+                    <span class="badge badge-student">
+                        <i class="fa-solid fa-graduation-cap"></i> Öğrenci
+                    </span>
+                </div>
+            </div>
+            <div style="border-top:1px solid var(--border);">
+                <div class="info-row" style="padding:10px 20px;">
+                    <div class="info-key"><i class="fa-solid fa-id-badge" style="margin-right:6px;"></i>Öğrenci No</div>
+                    <div class="info-val">{{ student.student_no or '—' }}</div>
+                </div>
+                <div class="info-row" style="padding:10px 20px;">
+                    <div class="info-key"><i class="fa-solid fa-envelope" style="margin-right:6px;"></i>E-posta</div>
+                    <div class="info-val" style="font-size:.82rem;">{{ student.email }}</div>
+                </div>
+                <div class="info-row" style="padding:10px 20px;">
+                    <div class="info-key"><i class="fa-solid fa-chart-line" style="margin-right:6px;"></i>GNO</div>
+                    <div class="info-val">
+                        {% if gno is not none %}
+                        <strong style="color:var(--primary);font-size:1.1rem;">{{ "%.2f"|format(gno) }}</strong>
+                        {% else %}—{% endif %}
+                    </div>
+                </div>
+                <div class="info-row" style="padding:10px 20px;">
+                    <div class="info-key"><i class="fa-solid fa-book" style="margin-right:6px;"></i>Ders Sayısı</div>
+                    <div class="info-val">{{ enrollments|length }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Course & Grades -->
+    <div>
+        <div class="card animate-in">
+            <div class="card-header">
+                <h3><i class="fa-solid fa-list-check"></i> Ders Listesi ve Notlar</h3>
+            </div>
+
+            {% if enrollments %}
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ders</th>
+                            <th>Dönem</th>
+                            <th>Vize</th>
+                            <th>Final</th>
+                            <th>Proje</th>
+                            <th>Sunum</th>
+                            <th>Ort.</th>
+                            <th>Harf</th>
+                            <th>Devam.</th>
+                            <th>İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for e in enrollments %}
+                        {% set g = e.grade %}
+                        <tr>
+                            <td>
+                                <div style="font-weight:600;">{{ e.course.code }}</div>
+                                <div class="text-small text-muted">{{ e.course.name }}</div>
+                            </td>
+                            <td class="text-small">{{ e.course.semester }}</td>
+                            <td class="text-center">{{ g.midterm if g and g.midterm is not none else '—' }}</td>
+                            <td class="text-center">{{ g.final if g and g.final is not none else '—' }}</td>
+                            <td class="text-center">{{ g.project if g and g.project is not none else '—' }}</td>
+                            <td class="text-center">{{ g.presentation if g and g.presentation is not none else '—' }}</td>
+                            <td class="text-center">
+                                {% if g %}{% set avg=g.calculate_average() %}
+                                    {% if avg is not none %}<strong>{{ "%.1f"|format(avg) }}</strong>{% else %}—{% endif %}
+                                {% else %}—{% endif %}
+                            </td>
+                            <td class="text-center">
+                                {% if g %}
+                                <span class="grade-badge {{ g.get_letter_color_class() }}">{{ g.get_letter_grade() }}</span>
+                                {% else %}<span class="grade-badge grade-neutral">—</span>{% endif %}
+                            </td>
+                            <td class="text-center text-small">
+                                {{ e.absent_count }}/{{ e.total_weeks }}
+                            </td>
+                            <td>
+                                {% if e.course.id in my_course_ids %}
+                                <a href="{{ url_for('academic_grade_entry', course_id=e.course.id, student_id=student.id) }}"
+                                   class="btn btn-primary btn-sm">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </a>
+                                {% else %}
+                                <span class="text-muted text-small">—</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fa-solid fa-book-open"></i>
+                <p>Bu öğrenciye ait ders kaydı bulunmamaktadır.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

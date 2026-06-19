@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block title %}Akademisyen Paneli — OBS{% endblock %}
+{% block page_title %}Akademisyen Paneli{% endblock %}
+{% block page_subtitle %}
+    {{ current_user.full_name }}
+    {% if current_user.academic_no %} &mdash; {{ current_user.academic_no }}{% endif %}
+{% endblock %}
+
+{% block content %}
+
+<div class="stats-grid">
+    <div class="stat-card animate-in">
+        <div class="stat-icon navy">
+            <i class="fa-solid fa-book"></i>
+        </div>
+        <div>
+            <div class="stat-value" data-target="{{ courses|length }}">{{ courses|length }}</div>
+            <div class="stat-label">Verilen Ders</div>
+        </div>
+    </div>
+    <div class="stat-card animate-in">
+        <div class="stat-icon blue">
+            <i class="fa-solid fa-users"></i>
+        </div>
+        <div>
+            {% set total_students = courses | map(attribute='student_count') | sum %}
+            <div class="stat-value" data-target="{{ total_students }}">{{ total_students }}</div>
+            <div class="stat-label">Toplam Öğrenci</div>
+        </div>
+    </div>
+    <div class="stat-card animate-in">
+        <div class="stat-icon green">
+            <i class="fa-solid fa-calendar-alt"></i>
+        </div>
+        <div>
+            {% set semesters = courses | map(attribute='semester') | unique | list %}
+            <div class="stat-value" data-target="{{ semesters|length }}">{{ semesters|length }}</div>
+            <div class="stat-label">Aktif Dönem</div>
+        </div>
+    </div>
+</div>
+
+<!-- Course List -->
+<div class="card animate-in">
+    <div class="card-header">
+        <h3><i class="fa-solid fa-chalkboard-user"></i> Derslerim</h3>
+    </div>
+
+    {% if courses %}
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Ders Kodu</th>
+                    <th>Ders Adı</th>
+                    <th>Kredi</th>
+                    <th>Dönem</th>
+                    <th>Öğrenci Sayısı</th>
+                    <th>İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for course in courses %}
+                <tr>
+                    <td><strong>{{ course.code }}</strong></td>
+                    <td>{{ course.name }}</td>
+                    <td class="text-center">{{ course.credit }}</td>
+                    <td>{{ course.semester }}</td>
+                    <td class="text-center">
+                        <span class="badge badge-student">
+                            <i class="fa-solid fa-user"></i>
+                            {{ course.student_count }}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="{{ url_for('academic_course_students', course_id=course.id) }}"
+                           class="btn btn-primary btn-sm">
+                            <i class="fa-solid fa-users"></i> Öğrenciler
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fa-solid fa-chalkboard"></i>
+        <p>Henüz size atanmış bir ders bulunmamaktadır.</p>
+        <p class="text-small text-muted">Ders ataması için yönetici ile iletişime geçiniz.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

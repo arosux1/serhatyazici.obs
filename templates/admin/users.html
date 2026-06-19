@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+
+{% block title %}Kullanıcı Yönetimi — Admin{% endblock %}
+{% block page_title %}Kullanıcı Yönetimi{% endblock %}
+{% block page_subtitle %}Öğrenci ve akademisyen hesapları{% endblock %}
+
+{% block header_actions %}
+<button class="btn btn-primary" data-modal-open="addUserModal">
+    <i class="fa-solid fa-user-plus"></i> Yeni Kullanıcı
+</button>
+{% endblock %}
+
+{% block content %}
+
+<!-- Filter Tabs + Search -->
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:12px;">
+    <div class="tab-group animate-in">
+        <a href="{{ url_for('admin_users', role='all') }}"
+           class="tab-btn {% if role_filter == 'all' %}active{% endif %}">
+            <i class="fa-solid fa-users"></i> Tümü ({{ users|length }})
+        </a>
+        <a href="{{ url_for('admin_users', role='student') }}"
+           class="tab-btn {% if role_filter == 'student' %}active{% endif %}">
+            <i class="fa-solid fa-graduation-cap"></i> Öğrenciler
+        </a>
+        <a href="{{ url_for('admin_users', role='academic') }}"
+           class="tab-btn {% if role_filter == 'academic' %}active{% endif %}">
+            <i class="fa-solid fa-chalkboard-user"></i> Akademisyenler
+        </a>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px 14px;">
+        <i class="fa-solid fa-magnifying-glass" style="color:var(--text-muted);font-size:13px;"></i>
+        <input type="text" id="tableSearch" data-table="#usersTable"
+               placeholder="Ara..." style="border:none;outline:none;font-family:inherit;font-size:.875rem;width:180px;">
+    </div>
+</div>
+
+<div class="card animate-in">
+    <div class="card-header">
+        <h3><i class="fa-solid fa-users"></i> Kullanıcı Listesi</h3>
+        <span class="badge badge-student">{{ users|length }} kayıt</span>
+    </div>
+
+    {% if users %}
+    <div class="table-wrapper">
+        <table id="usersTable">
+            <thead>
+                <tr>
+                    <th>Ad Soyad</th>
+                    <th>Kullanıcı Adı</th>
+                    <th>Rol</th>
+                    <th>No</th>
+                    <th>E-posta</th>
+                    <th>Kayıt Tarihi</th>
+                    <th>İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <div style="width:34px;height:34px;border-radius:50%;
+                                        background:{% if user.role=='student' %}var(--info-bg){% else %}var(--warning-bg){% endif %};
+                                        display:flex;align-items:center;justify-content:center;
+                                        font-weight:700;font-size:.75rem;
+                                        color:{% if user.role=='student' %}var(--info){% else %}var(--warning){% endif %};">
+                                {{ user.name[0] }}{{ user.surname[0] }}
+                            </div>
+                            <strong>{{ user.full_name }}</strong>
+                        </div>
+                    </td>
+                    <td><code style="font-size:.82rem;background:#f1f5f9;padding:2px 7px;border-radius:4px;">{{ user.username }}</code></td>
+                    <td>
+                        <span class="badge badge-{{ user.role }}">
+                            <i class="fa-solid
+                                {% if user.role=='student' %}fa-graduation-cap
+                                {% elif user.role=='academic' %}fa-chalkboard-user
+                                {% else %}fa-shield-halved{% endif %}"></i>
+                            {% if user.role=='student' %}Öğrenci
+                            {% elif user.role=='academic' %}Akademisyen
+                            {% else %}Yönetici{% endif %}
+                        </span>
+                    </td>
+                    <td>{{ user.student_no or user.academic_no or '—' }}</td>
+                    <td class="text-small text-muted">{{ user.email }}</td>
+                    <td class="text-small text-muted">{{ user.created_at.strftime('%d.%m.%Y') }}</td>
+                    <td>
+                        <form method="POST"
+                              action="{{ url_for('admin_delete_user', user_id=user.id) }}"
+                              style="display:inline;">
+                            <button type="submit" class="btn btn-danger btn-sm"
+                                    data-confirm="{{ user.full_name }} adlı kullanıcıyı silmek istediğinizden emin misiniz?">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fa-solid fa-users-slash"></i>
+        <p>Bu kategoride kullanıcı bulunmamaktadır.</p>
+        <button class="btn btn-primary" data-modal-open="addUserModal">
+            <i class="fa-solid fa-user-plus"></i> Kullanıcı Ekle
+        </button>
+    </div>
+    {% endif %}
+</div>
+
+<!-- ── Add User Modal ──────────────────────── -->
+<div class="modal-overlay" id="addUserModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h4><i class="fa-solid fa-user-plus"></i> Yeni Kullanıcı Ekle</h4>
+            <button class="modal-close" data-modal-close="addUserModal">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <form method="POST" action="{{ url_for('admin_add_user') }}">
+            <div class="modal-body">
+
+                <div class="form-group">
+                    <label class="form-label">Rol <span style="color:#991b1b;">*</span></label>
+                    <select name="role" id="roleSelect" class="form-control" required
+                            onchange="toggleRoleFields()">
+                        <option value="student">Öğrenci</option>
+                        <option value="academic">Akademisyen</option>
+                    </select>
+                </div>
+
+                <div class="form-row form-row-2">
+                    <div class="form-group">
+                        <label class="form-label">Ad <span style="color:#991b1b;">*</span></label>
+                        <input type="text" name="name" class="form-control" required placeholder="Ad">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Soyad <span style="color:#991b1b;">*</span></label>
+                        <input type="text" name="surname" class="form-control" required placeholder="Soyad">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Kullanıcı Adı <span style="color:#991b1b;">*</span></label>
+                    <input type="text" name="username" class="form-control" required placeholder="ogr.001 veya prof.xxx">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">E-posta <span style="color:#991b1b;">*</span></label>
+                    <input type="email" name="email" class="form-control" required placeholder="kullanici@obs.edu.tr">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Şifre <span style="color:#991b1b;">*</span></label>
+                    <input type="password" name="password" class="form-control" required placeholder="••••••••" minlength="6">
+                </div>
+
+                <div id="studentNoGroup" class="form-group">
+                    <label class="form-label">Öğrenci No</label>
+                    <input type="text" name="student_no" class="form-control" placeholder="2024001">
+                </div>
+
+                <div id="academicNoGroup" class="form-group" style="display:none;">
+                    <label class="form-label">Akademisyen No</label>
+                    <input type="text" name="academic_no" class="form-control" placeholder="AKD-001">
+                </div>
+
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" data-modal-close="addUserModal">
+                    <i class="fa-solid fa-xmark"></i> İptal
+                </button>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-floppy-disk"></i> Kaydet
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function toggleRoleFields() {
+    const role = document.getElementById('roleSelect').value;
+    document.getElementById('studentNoGroup').style.display  = role === 'student'   ? '' : 'none';
+    document.getElementById('academicNoGroup').style.display = role === 'academic'  ? '' : 'none';
+}
+</script>
+{% endblock %}

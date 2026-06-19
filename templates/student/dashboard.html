@@ -1,0 +1,219 @@
+{% extends 'base.html' %}
+
+{% block title %}Öğrenci Paneli — OBS{% endblock %}
+{% block page_title %}Öğrenci Paneli{% endblock %}
+{% block page_subtitle %}
+    {{ current_user.full_name }} &mdash;
+    {% if current_user.student_no %}No: {{ current_user.student_no }}{% endif %}
+{% endblock %}
+
+{% block content %}
+
+<!-- GNO + Quick Stats -->
+<div class="stats-grid">
+    <div class="stat-card animate-in">
+        <div class="stat-icon navy">
+            <i class="fa-solid fa-book-open"></i>
+        </div>
+        <div>
+            <div class="stat-value" data-target="{{ enrollments|length }}">{{ enrollments|length }}</div>
+            <div class="stat-label">Kayıtlı Ders</div>
+        </div>
+    </div>
+
+    <div class="stat-card animate-in">
+        <div class="stat-icon blue">
+            <i class="fa-solid fa-chart-line"></i>
+        </div>
+        <div>
+            {% if gno is not none %}
+            <div class="stat-value" data-target="{{ gno }}" data-decimal="true">{{ "%.2f"|format(gno) }}</div>
+            {% else %}
+            <div class="stat-value">—</div>
+            {% endif %}
+            <div class="stat-label">Genel Not Ortalaması (GNO)</div>
+        </div>
+    </div>
+
+    <div class="stat-card animate-in">
+        <div class="stat-icon green">
+            <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <div>
+            {% set passed = enrollments | selectattr('grade') | selectattr('grade.get_letter_grade', 'ne', '-') | selectattr('grade.get_letter_grade', 'ne', 'FF') | selectattr('grade.get_letter_grade', 'ne', 'FD') | list %}
+            <div class="stat-value" data-target="{{ passed|length }}">{{ passed|length }}</div>
+            <div class="stat-label">Geçilen Ders</div>
+        </div>
+    </div>
+
+    <div class="stat-card animate-in">
+        <div class="stat-icon yellow">
+            <i class="fa-solid fa-calendar-xmark"></i>
+        </div>
+        <div>
+            {% set total_absent = enrollments | map(attribute='absent_count') | sum %}
+            <div class="stat-value" data-target="{{ total_absent }}">{{ total_absent }}</div>
+            <div class="stat-label">Toplam Devamsızlık</div>
+        </div>
+    </div>
+</div>
+
+<!-- Course List -->
+<div class="card animate-in">
+    <div class="card-header">
+        <h3><i class="fa-solid fa-list-check"></i> Ders Listem</h3>
+        <span class="badge badge-student">
+            <i class="fa-solid fa-graduation-cap"></i>
+            {{ current_user.student_no or '' }}
+        </span>
+    </div>
+
+    {% if enrollments %}
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Ders Kodu</th>
+                    <th>Ders Adı</th>
+                    <th>Kredi</th>
+                    <th>Vize</th>
+                    <th>Final</th>
+                    <th>Proje</th>
+                    <th>Sunum</th>
+                    <th>Ortalama</th>
+                    <th>Harf</th>
+                    <th>Devamsızlık</th>
+                    <th>İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for e in enrollments %}
+                {% set g = e.grade %}
+                <tr>
+                    <td><strong>{{ e.course.code }}</strong></td>
+                    <td>{{ e.course.name }}</td>
+                    <td class="text-center">{{ e.course.credit }}</td>
+                    <td class="text-center">{{ g.midterm if g and g.midterm is not none else '—' }}</td>
+                    <td class="text-center">{{ g.final if g and g.final is not none else '—' }}</td>
+                    <td class="text-center">{{ g.project if g and g.project is not none else '—' }}</td>
+                    <td class="text-center">{{ g.presentation if g and g.presentation is not none else '—' }}</td>
+                    <td class="text-center">
+                        {% if g %}
+                            {% set avg = g.calculate_average() %}
+                            {% if avg is not none %}
+                                <strong>{{ "%.1f"|format(avg) }}</strong>
+                            {% else %}—{% endif %}
+                        {% else %}—{% endif %}
+                    </td>
+                    <td class="text-center">
+                        {% if g %}
+                            <span class="grade-badge {{ g.get_letter_color_class() }}">
+                                {{ g.get_letter_grade() }}
+                            </span>
+                        {% else %}
+                            <span class="grade-badge grade-neutral">—</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <div class="progress-bar-wrap">
+                                {% set pct = e.attendance_percentage() %}
+                                <div class="progress-bar-fill
+                                    {% if pct >= 75 %}green{% elif pct >= 60 %}yellow{% else %}red{% endif %}"
+                                    style="width:{{ pct }}%"
+                                    data-width="{{ pct }}%">
+                                </div>
+                            </div>
+                            <span class="text-small text-muted">{{ e.absent_count }}/{{ e.total_weeks }}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <a href="{{ url_for('student_course_detail', course_id=e.course.id) }}"
+                           class="btn btn-outline btn-sm">
+                            <i class="fa-solid fa-eye"></i> Detay
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fa-solid fa-book-open"></i>
+        <p>Henüz kayıtlı bir dersiniz bulunmamaktadır.</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- GNO Explanation -->
+{% if gno is not none %}
+<div class="card animate-in mt-16">
+    <div class="card-header">
+        <h3><i class="fa-solid fa-calculator"></i> GNO Hesaplama Detayı</h3>
+    </div>
+    <div class="card-body">
+        <div class="gno-display" style="margin-bottom:20px;">
+            <div>
+                <i class="fa-solid fa-chart-pie" style="font-size:2rem;opacity:.7;"></i>
+            </div>
+            <div>
+                <div class="gno-value">{{ "%.2f"|format(gno) }}</div>
+                <div class="gno-label">Genel Not Ortalaması</div>
+            </div>
+            <div style="margin-left:auto;text-align:right;">
+                <div style="font-size:.82rem;opacity:.75;margin-bottom:4px;">
+                    <i class="fa-solid fa-info-circle"></i> Ağırlıklı ortalama
+                </div>
+                <div style="font-size:.78rem;opacity:.6;">
+                    Σ(Kredi × Katsayı) / Σ(Kredi)
+                </div>
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Ders</th>
+                        <th>Kredi</th>
+                        <th>Ortalama</th>
+                        <th>Harf</th>
+                        <th>GNO Katsayısı</th>
+                        <th>Katkı</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for e in enrollments %}
+                    {% if e.grade %}
+                    {% set avg = e.grade.calculate_average() %}
+                    {% set gp  = e.grade.get_gpa_point() %}
+                    <tr>
+                        <td>{{ e.course.code }} — {{ e.course.name }}</td>
+                        <td class="text-center">{{ e.course.credit }}</td>
+                        <td class="text-center">
+                            {% if avg is not none %}{{ "%.1f"|format(avg) }}{% else %}—{% endif %}
+                        </td>
+                        <td class="text-center">
+                            <span class="grade-badge {{ e.grade.get_letter_color_class() }}">
+                                {{ e.grade.get_letter_grade() }}
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            {% if gp is not none %}{{ gp }}{% else %}—{% endif %}
+                        </td>
+                        <td class="text-center">
+                            {% if gp is not none %}
+                                {{ "%.2f"|format(e.course.credit * gp) }}
+                            {% else %}—{% endif %}
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

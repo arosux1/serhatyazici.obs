@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ course.code }} — Öğrenci Listesi{% endblock %}
+{% block page_title %}{{ course.name }}{% endblock %}
+{% block page_subtitle %}{{ course.code }} &mdash; {{ course.semester }} &mdash; {{ enrollments|length }} Öğrenci{% endblock %}
+
+{% block header_actions %}
+<a href="{{ url_for('academic_dashboard') }}" class="btn btn-outline btn-sm">
+    <i class="fa-solid fa-arrow-left"></i> Derslerime Dön
+</a>
+{% endblock %}
+
+{% block content %}
+
+<!-- Breadcrumb -->
+<div class="breadcrumb animate-in">
+    <a href="{{ url_for('academic_dashboard') }}"><i class="fa-solid fa-house"></i></a>
+    <span class="sep"><i class="fa-solid fa-chevron-right" style="font-size:.65rem;"></i></span>
+    <a href="{{ url_for('academic_dashboard') }}">Derslerim</a>
+    <span class="sep"><i class="fa-solid fa-chevron-right" style="font-size:.65rem;"></i></span>
+    <span class="current">{{ course.code }}</span>
+</div>
+
+<!-- Search Bar -->
+<div class="card animate-in" style="margin-bottom:20px;">
+    <div class="card-body" style="padding:14px 20px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+            <i class="fa-solid fa-magnifying-glass" style="color:var(--text-muted);"></i>
+            <input type="text" id="tableSearch" data-table="#studentTable"
+                   class="form-control" placeholder="Öğrenci ara (isim, numara)..."
+                   style="border:none;box-shadow:none;padding:0;font-size:.9rem;">
+        </div>
+    </div>
+</div>
+
+<!-- Student Table -->
+<div class="card animate-in">
+    <div class="card-header">
+        <h3><i class="fa-solid fa-users"></i> Öğrenci Listesi</h3>
+        <span class="badge badge-student">
+            <i class="fa-solid fa-user"></i> {{ enrollments|length }} öğrenci
+        </span>
+    </div>
+
+    {% if enrollments %}
+    <div class="table-wrapper">
+        <table id="studentTable">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Öğrenci No</th>
+                    <th>Ad Soyad</th>
+                    <th>Vize</th>
+                    <th>Final</th>
+                    <th>Proje</th>
+                    <th>Sunum</th>
+                    <th>Ortalama</th>
+                    <th>Harf</th>
+                    <th>Devamsızlık</th>
+                    <th>İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for e in enrollments %}
+                {% set g = e.grade %}
+                <tr>
+                    <td class="text-muted text-small">{{ loop.index }}</td>
+                    <td><strong>{{ e.student.student_no or '—' }}</strong></td>
+                    <td>{{ e.student.full_name }}</td>
+                    <td class="text-center">{{ g.midterm if g and g.midterm is not none else '—' }}</td>
+                    <td class="text-center">{{ g.final if g and g.final is not none else '—' }}</td>
+                    <td class="text-center">{{ g.project if g and g.project is not none else '—' }}</td>
+                    <td class="text-center">{{ g.presentation if g and g.presentation is not none else '—' }}</td>
+                    <td class="text-center">
+                        {% if g %}{% set avg = g.calculate_average() %}
+                            {% if avg is not none %}<strong>{{ "%.1f"|format(avg) }}</strong>{% else %}—{% endif %}
+                        {% else %}—{% endif %}
+                    </td>
+                    <td class="text-center">
+                        {% if g %}
+                        <span class="grade-badge {{ g.get_letter_color_class() }}">{{ g.get_letter_grade() }}</span>
+                        {% else %}<span class="grade-badge grade-neutral">—</span>{% endif %}
+                    </td>
+                    <td class="text-center">
+                        <span class="{% if e.absent_count > 3 %}text-muted{% endif %}"
+                              style="{% if e.absent_count > 3 %}color:#991b1b;font-weight:700;{% endif %}">
+                            {{ e.absent_count }}/{{ e.total_weeks }}
+                        </span>
+                    </td>
+                    <td>
+                        <div style="display:flex;gap:6px;">
+                            <a href="{{ url_for('academic_grade_entry', course_id=course.id, student_id=e.student.id) }}"
+                               class="btn btn-primary btn-sm">
+                                <i class="fa-solid fa-pen-to-square"></i> Not Gir
+                            </a>
+                            <a href="{{ url_for('academic_student_profile', student_id=e.student.id) }}"
+                               class="btn btn-outline btn-sm">
+                                <i class="fa-solid fa-user"></i> Profil
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fa-solid fa-user-slash"></i>
+        <p>Bu derse kayıtlı öğrenci bulunmamaktadır.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Extended table search for this page
+document.addEventListener('DOMContentLoaded', () => {
+    const input = document.getElementById('tableSearch');
+    const table = document.getElementById('studentTable');
+    if (!input || !table) return;
+    input.addEventListener('input', () => {
+        const q = input.value.toLowerCase();
+        Array.from(table.querySelector('tbody').rows).forEach(row => {
+            row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+        });
+    });
+});
+</script>
+{% endblock %}

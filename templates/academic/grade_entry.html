@@ -1,0 +1,273 @@
+{% extends 'base.html' %}
+
+{% block title %}Not Girişi — {{ enrollment.student.full_name }}{% endblock %}
+{% block page_title %}Not Girişi{% endblock %}
+{% block page_subtitle %}{{ course.code }} &mdash; {{ enrollment.student.full_name }}{% endblock %}
+
+{% block header_actions %}
+<a href="{{ url_for('academic_course_students', course_id=course.id) }}"
+   class="btn btn-outline btn-sm">
+    <i class="fa-solid fa-arrow-left"></i> Öğrenci Listesine Dön
+</a>
+{% endblock %}
+
+{% block content %}
+
+<!-- Breadcrumb -->
+<div class="breadcrumb animate-in">
+    <a href="{{ url_for('academic_dashboard') }}"><i class="fa-solid fa-house"></i></a>
+    <span class="sep"><i class="fa-solid fa-chevron-right" style="font-size:.65rem;"></i></span>
+    <a href="{{ url_for('academic_course_students', course_id=course.id) }}">{{ course.code }}</a>
+    <span class="sep"><i class="fa-solid fa-chevron-right" style="font-size:.65rem;"></i></span>
+    <span class="current">Not Girişi</span>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 320px;gap:20px;align-items:start;">
+
+    <!-- Grade Entry Form -->
+    <div class="card animate-in">
+        <div class="card-header">
+            <h3><i class="fa-solid fa-pen-to-square"></i> Not Formu</h3>
+            <span class="badge badge-student">
+                <i class="fa-solid fa-graduation-cap"></i>
+                {{ enrollment.student.student_no or '' }}
+            </span>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="" id="gradeForm">
+
+                <div class="section-title">
+                    <i class="fa-solid fa-clipboard-list"></i> Sınav Notları
+                </div>
+
+                <div class="form-row form-row-2" style="margin-bottom:16px;">
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label class="form-label">
+                            <i class="fa-solid fa-file-pen" style="color:var(--primary-light);margin-right:4px;"></i>
+                            Vize Notu
+                            <span class="text-muted text-small">(Ağırlık: %30)</span>
+                        </label>
+                        <input type="number" name="midterm" id="midterm"
+                               class="form-control" min="0" max="100" step="0.5"
+                               placeholder="0 — 100"
+                               value="{{ enrollment.grade.midterm if enrollment.grade and enrollment.grade.midterm is not none else '' }}"
+                               oninput="updatePreview()">
+                    </div>
+
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label class="form-label">
+                            <i class="fa-solid fa-graduation-cap" style="color:var(--primary-light);margin-right:4px;"></i>
+                            Final Notu
+                            <span class="text-muted text-small">(Ağırlık: %40)</span>
+                        </label>
+                        <input type="number" name="final" id="final"
+                               class="form-control" min="0" max="100" step="0.5"
+                               placeholder="0 — 100"
+                               value="{{ enrollment.grade.final if enrollment.grade and enrollment.grade.final is not none else '' }}"
+                               oninput="updatePreview()">
+                    </div>
+
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label class="form-label">
+                            <i class="fa-solid fa-diagram-project" style="color:var(--primary-light);margin-right:4px;"></i>
+                            Proje Notu
+                            <span class="text-muted text-small">(Ağırlık: %20)</span>
+                        </label>
+                        <input type="number" name="project" id="project"
+                               class="form-control" min="0" max="100" step="0.5"
+                               placeholder="0 — 100"
+                               value="{{ enrollment.grade.project if enrollment.grade and enrollment.grade.project is not none else '' }}"
+                               oninput="updatePreview()">
+                    </div>
+
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label class="form-label">
+                            <i class="fa-solid fa-microphone" style="color:var(--primary-light);margin-right:4px;"></i>
+                            Sunum Notu
+                            <span class="text-muted text-small">(Ağırlık: %10)</span>
+                        </label>
+                        <input type="number" name="presentation" id="presentation"
+                               class="form-control" min="0" max="100" step="0.5"
+                               placeholder="0 — 100"
+                               value="{{ enrollment.grade.presentation if enrollment.grade and enrollment.grade.presentation is not none else '' }}"
+                               oninput="updatePreview()">
+                    </div>
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="section-title">
+                    <i class="fa-solid fa-calendar-xmark"></i> Devamsızlık Bilgisi
+                </div>
+
+                <div class="form-row form-row-2">
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fa-solid fa-calendar-xmark" style="color:var(--primary-light);margin-right:4px;"></i>
+                            Devamsızlık (Hafta)
+                        </label>
+                        <input type="number" name="absent_count" id="absent_count"
+                               class="form-control" min="0" max="14" step="1"
+                               value="{{ enrollment.absent_count }}"
+                               oninput="updateAttendance()">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fa-solid fa-calendar" style="color:var(--primary-light);margin-right:4px;"></i>
+                            Toplam Hafta
+                        </label>
+                        <input type="number" name="total_weeks" id="total_weeks"
+                               class="form-control" min="1" max="20" step="1"
+                               value="{{ enrollment.total_weeks }}"
+                               oninput="updateAttendance()">
+                    </div>
+                </div>
+
+                <div style="display:flex;gap:10px;margin-top:8px;">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa-solid fa-floppy-disk"></i> Notları Kaydet
+                    </button>
+                    <a href="{{ url_for('academic_course_students', course_id=course.id) }}"
+                       class="btn btn-outline">
+                        <i class="fa-solid fa-xmark"></i> İptal
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Live Preview -->
+    <div>
+        <div class="card animate-in">
+            <div class="card-header">
+                <h3><i class="fa-solid fa-eye"></i> Canlı Önizleme</h3>
+            </div>
+            <div class="card-body">
+                <div style="text-align:center;padding:16px 0;">
+                    <div style="font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted);margin-bottom:8px;">
+                        Hesaplanan Ortalama
+                    </div>
+                    <div id="previewAvg" style="font-size:3rem;font-weight:800;color:var(--primary);line-height:1;">—</div>
+                    <div style="margin-top:16px;">
+                        <div style="font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted);margin-bottom:8px;">Harf Notu</div>
+                        <span id="previewLetter" class="grade-badge grade-neutral"
+                              style="font-size:1.8rem;padding:10px 22px;border-radius:10px;">—</span>
+                    </div>
+                    <div style="margin-top:16px;" id="previewGpaWrap">
+                        <div style="font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted);margin-bottom:6px;">GNO Katsayısı</div>
+                        <span id="previewGpa" style="font-size:1.2rem;font-weight:700;color:var(--text-secondary);">—</span>
+                    </div>
+                </div>
+
+                <div class="divider"></div>
+
+                <!-- Attendance preview -->
+                <div id="attendancePreview">
+                    <div style="font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted);margin-bottom:8px;">
+                        <i class="fa-solid fa-calendar-check"></i> Devam Oranı
+                    </div>
+                    <div class="progress-bar-wrap" style="margin-bottom:8px;">
+                        <div id="attBar" class="progress-bar-fill green" style="width:{{ enrollment.attendance_percentage() }}%"></div>
+                    </div>
+                    <div id="attText" class="text-center text-small text-muted">
+                        %{{ enrollment.attendance_percentage() }} devam
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Formula Card -->
+        <div class="card animate-in mt-16">
+            <div class="card-header">
+                <h3><i class="fa-solid fa-function"></i> Hesaplama Formülü</h3>
+            </div>
+            <div class="card-body">
+                <div style="background:#f8fafc;border-radius:8px;padding:14px;font-size:.8rem;line-height:1.8;color:var(--text-secondary);">
+                    <div><strong>Ortalama =</strong></div>
+                    <div style="padding-left:12px;">Vize × 0.30</div>
+                    <div style="padding-left:12px;">+ Final × 0.40</div>
+                    <div style="padding-left:12px;">+ Proje × 0.20</div>
+                    <div style="padding-left:12px;">+ Sunum × 0.10</div>
+                </div>
+                <div style="margin-top:12px;font-size:.78rem;color:var(--text-muted);">
+                    <i class="fa-solid fa-info-circle"></i>
+                    Boş notlar orantılı ağırlıkla hesaplanır.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const WEIGHTS = { midterm: 0.30, final: 0.40, project: 0.20, presentation: 0.10 };
+const LETTER_MAP = [
+    [90,'AA',4.0], [85,'BA',3.5], [80,'BB',3.0], [75,'CB',2.5],
+    [70,'CC',2.0], [65,'DC',1.5], [60,'DD',1.0], [50,'FD',0.5], [0,'FF',0.0]
+];
+const COLOR_MAP = {
+    'AA':'grade-success','BA':'grade-success','BB':'grade-success',
+    'CB':'grade-warning','CC':'grade-warning','DC':'grade-warning','DD':'grade-warning',
+    'FD':'grade-danger','FF':'grade-danger'
+};
+
+function updatePreview() {
+    const scores = {};
+    let totalWeight = 0, weightedSum = 0;
+
+    Object.keys(WEIGHTS).forEach(key => {
+        const val = parseFloat(document.getElementById(key).value);
+        if (!isNaN(val)) {
+            scores[key] = val;
+            totalWeight += WEIGHTS[key];
+            weightedSum += val * WEIGHTS[key];
+        }
+    });
+
+    const avgEl     = document.getElementById('previewAvg');
+    const letterEl  = document.getElementById('previewLetter');
+    const gpaEl     = document.getElementById('previewGpa');
+
+    if (totalWeight === 0) {
+        avgEl.textContent    = '—';
+        letterEl.textContent = '—';
+        letterEl.className   = 'grade-badge grade-neutral';
+        gpaEl.textContent    = '—';
+        return;
+    }
+
+    const avg = (weightedSum / totalWeight).toFixed(2);
+    avgEl.textContent = avg;
+
+    let letter = 'FF', gpa = 0.0;
+    for (const [min, ltr, gp] of LETTER_MAP) {
+        if (parseFloat(avg) >= min) { letter = ltr; gpa = gp; break; }
+    }
+
+    letterEl.textContent = letter;
+    letterEl.className = `grade-badge ${COLOR_MAP[letter] || 'grade-neutral'}`;
+    gpaEl.textContent   = gpa.toFixed(1);
+}
+
+function updateAttendance() {
+    const absent = parseInt(document.getElementById('absent_count').value) || 0;
+    const total  = parseInt(document.getElementById('total_weeks').value) || 14;
+    const pct    = total > 0 ? Math.round(((total - absent) / total) * 100) : 100;
+
+    const bar  = document.getElementById('attBar');
+    const text = document.getElementById('attText');
+
+    bar.style.width = pct + '%';
+    bar.className = `progress-bar-fill ${pct >= 75 ? 'green' : pct >= 60 ? 'yellow' : 'red'}`;
+    text.textContent = `%${pct} devam (${absent} hafta devamsız)`;
+}
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', () => {
+    updatePreview();
+    updateAttendance();
+});
+</script>
+{% endblock %}

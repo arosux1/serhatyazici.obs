@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+
+{% block title %}Ders Kayıtları — Admin{% endblock %}
+{% block page_title %}Ders Kayıt Yönetimi{% endblock %}
+{% block page_subtitle %}Öğrenci — ders eşleştirmesi{% endblock %}
+
+{% block content %}
+
+<div style="display:grid;grid-template-columns:320px 1fr;gap:20px;align-items:start;">
+
+    <!-- Course Selector -->
+    <div class="card animate-in">
+        <div class="card-header">
+            <h3><i class="fa-solid fa-book"></i> Ders Seç</h3>
+        </div>
+        <div class="card-body">
+            <form method="GET" action="{{ url_for('admin_enrollments') }}">
+                <div class="form-group">
+                    <label class="form-label">Ders</label>
+                    <select name="course_id" class="form-control" onchange="this.form.submit()">
+                        <option value="">— Ders Seçin —</option>
+                        {% for c in courses %}
+                        <option value="{{ c.id }}"
+                            {% if selected_course_id == c.id %}selected{% endif %}>
+                            {{ c.code }} — {{ c.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </form>
+
+            {% if selected_course %}
+            <div class="divider"></div>
+            <div class="info-row">
+                <div class="info-key">Dönem</div>
+                <div class="info-val">{{ selected_course.semester }}</div>
+            </div>
+            <div class="info-row">
+                <div class="info-key">Kredi</div>
+                <div class="info-val">{{ selected_course.credit }}</div>
+            </div>
+            <div class="info-row">
+                <div class="info-key">Öğretim Üyesi</div>
+                <div class="info-val">{{ selected_course.academic.full_name if selected_course.academic else '—' }}</div>
+            </div>
+            <div class="info-row">
+                <div class="info-key">Kayıtlı</div>
+                <div class="info-val">
+                    <span class="badge badge-student">{{ enrollments|length }} öğrenci</span>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Enrollment Panel -->
+    <div>
+        {% if selected_course %}
+
+        <!-- Add Enrollment -->
+        <div class="card animate-in" style="margin-bottom:16px;">
+            <div class="card-header">
+                <h3><i class="fa-solid fa-user-plus"></i> Öğrenci Ekle</h3>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('admin_add_enrollment') }}"
+                      style="display:flex;gap:10px;align-items:flex-end;">
+                    <input type="hidden" name="course_id" value="{{ selected_course.id }}">
+                    <div class="form-group" style="flex:1;margin-bottom:0;">
+                        <label class="form-label">Öğrenci Seç</label>
+                        <select name="student_id" class="form-control" required>
+                            <option value="">— Öğrenci Seçin —</option>
+                            {% set enrolled_ids = enrollments | map(attribute='student_id') | list %}
+                            {% for s in students %}
+                            {% if s.id not in enrolled_ids %}
+                            <option value="{{ s.id }}">
+                                {{ s.full_name }} ({{ s.student_no or s.username }})
+                            </option>
+                            {% endif %}
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa-solid fa-plus"></i> Derse Ekle
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Enrolled Students -->
+        <div class="card animate-in">
+            <div class="card-header">
+                <h3><i class="fa-solid fa-users"></i> Kayıtlı Öğrenciler</h3>
+                <span class="badge badge-student">{{ enrollments|length }} öğrenci</span>
+            </div>
+
+            {% if enrollments %}
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Öğrenci No</th>
+                            <th>Ad Soyad</th>
+                            <th>Kayıt Tarihi</th>
+                            <th>Devamsızlık</th>
+                            <th>İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for e in enrollments %}
+                        <tr>
+                            <td class="text-muted text-small">{{ loop.index }}</td>
+                            <td><strong>{{ e.student.student_no or '—' }}</strong></td>
+                            <td>{{ e.student.full_name }}</td>
+                            <td class="text-small text-muted">{{ e.enrolled_at.strftime('%d.%m.%Y') }}</td>
+                            <td class="text-center">{{ e.absent_count }}/{{ e.total_weeks }}</td>
+                            <td>
+                                <form method="POST"
+                                      action="{{ url_for('admin_remove_enrollment', enrollment_id=e.id) }}"
+                                      style="display:inline;">
+                                    <button type="submit" class="btn btn-danger btn-sm"
+                                            data-confirm="{{ e.student.full_name }} adlı öğrencinin {{ selected_course.code }} ders kaydını silmek istiyor musunuz?">
+                                        <i class="fa-solid fa-user-minus"></i> Çıkar
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fa-solid fa-user-slash"></i>
+                <p>Bu derse henüz öğrenci eklenmemiştir.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        {% else %}
+        <div class="card animate-in">
+            <div class="empty-state" style="padding:64px 24px;">
+                <i class="fa-solid fa-book-open" style="font-size:48px;opacity:.2;display:block;margin-bottom:16px;"></i>
+                <p style="font-size:1rem;font-weight:600;color:var(--text-secondary);">Sol taraftan bir ders seçin</p>
+                <p class="text-small text-muted">Seçilen ders için öğrenci listesi burada görünecektir.</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

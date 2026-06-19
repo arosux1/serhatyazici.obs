@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Giriş — OBS Öğrenci Bilgi Sistemi</title>
+    <meta name="description" content="OBS sisteme giriş yapın. Öğrenci, akademisyen ve yönetici girişi." />
+
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+          crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <!-- Login CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}" />
+</head>
+<body>
+
+    <!-- ── Left Branding Panel ───────────── -->
+    <div class="login-left">
+        <div class="deco-line"></div>
+        <div class="deco-line-2"></div>
+
+        <div class="branding">
+            <div class="brand-logo">
+                <i class="fa-solid fa-university"></i>
+            </div>
+            <div class="brand-name">Üniversite <span>OBS</span></div>
+            <div class="brand-sub">Öğrenci Bilgi Sistemi</div>
+
+            <ul class="feature-list">
+                <li>
+                    <i class="fa-solid fa-graduation-cap"></i>
+                    Öğrenci not ve devamsızlık takibi
+                </li>
+                <li>
+                    <i class="fa-solid fa-chalkboard-user"></i>
+                    Akademisyen not girişi yönetimi
+                </li>
+                <li>
+                    <i class="fa-solid fa-chart-bar"></i>
+                    GNO ve harf notu hesaplama
+                </li>
+                <li>
+                    <i class="fa-solid fa-shield-halved"></i>
+                    Rol tabanlı güvenli erişim
+                </li>
+                <li>
+                    <i class="fa-solid fa-database"></i>
+                    Merkezi akademik veri yönetimi
+                </li>
+            </ul>
+        </div>
+
+        <div class="left-footer">
+            &copy; {{ 2025 }} Üniversite Bilgi İşlem Daire Başkanlığı
+        </div>
+    </div>
+
+    <!-- ── Right Login Panel ─────────────── -->
+    <div class="login-right">
+        <div class="login-card">
+
+            <div class="login-header">
+                <h2>Sisteme Giriş</h2>
+                <p>Kullanıcı bilgileriniz ile oturum açınız.</p>
+            </div>
+
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                    <div class="login-alert {{ category }}">
+                        <i class="fa-solid
+                            {% if category == 'success' %}fa-circle-check
+                            {% elif category == 'danger' %}fa-circle-xmark
+                            {% elif category == 'warning' %}fa-triangle-exclamation
+                            {% else %}fa-circle-info{% endif %}"></i>
+                        {{ message }}
+                    </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- Login Form Card -->
+            <div class="login-form-card">
+
+                <!-- Role Selector -->
+                <div class="role-selector" id="roleSelector">
+                    <button type="button" class="role-btn" data-role="student" id="roleStudent">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                        <span>Öğrenci</span>
+                    </button>
+                    <button type="button" class="role-btn active" data-role="academic" id="roleAcademic">
+                        <i class="fa-solid fa-chalkboard-user"></i>
+                        <span>Akademisyen</span>
+                    </button>
+                    <button type="button" class="role-btn" data-role="admin" id="roleAdmin">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <span>Yönetici</span>
+                    </button>
+                </div>
+
+                <!-- Form -->
+                <form id="loginForm" method="POST" action="{{ url_for('login') }}" autocomplete="off">
+
+                    <div class="input-group">
+                        <label for="username">Kullanıcı Adı</label>
+                        <div class="input-wrap">
+                            <i class="fa-solid fa-user input-icon"></i>
+                            <input type="text" id="username" name="username"
+                                   placeholder="kullanici.adi"
+                                   value="{{ request.form.get('username', '') }}"
+                                   required autocomplete="username" />
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="password">Şifre</label>
+                        <div class="input-wrap" style="position:relative;">
+                            <i class="fa-solid fa-lock input-icon"></i>
+                            <input type="password" id="password" name="password"
+                                   placeholder="••••••••"
+                                   required autocomplete="current-password" />
+                            <button type="button" class="toggle-password" id="togglePassword" title="Şifreyi Göster/Gizle">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-login" id="loginBtn">
+                        <span class="btn-text">
+                            <i class="fa-solid fa-right-to-bracket"></i>
+                            Giriş Yap
+                        </span>
+                        <div class="spinner"></div>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Demo Credentials -->
+            <div class="demo-info">
+                <div class="demo-info-title">
+                    <i class="fa-solid fa-circle-info"></i>
+                    Demo Hesapları
+                </div>
+                <div class="demo-cred">
+                    <span class="demo-role">
+                        <i class="fa-solid fa-shield-halved"></i> Yönetici
+                    </span>
+                    <span class="demo-vals">admin / admin123</span>
+                </div>
+                <div class="demo-cred">
+                    <span class="demo-role">
+                        <i class="fa-solid fa-chalkboard-user"></i> Akademisyen
+                    </span>
+                    <span class="demo-vals">prof.yilmaz / acad123</span>
+                </div>
+                <div class="demo-cred">
+                    <span class="demo-role">
+                        <i class="fa-solid fa-graduation-cap"></i> Öğrenci
+                    </span>
+                    <span class="demo-vals">ogr.001 / ogr123</span>
+                </div>
+            </div>
+
+            <div class="login-footer">
+                &copy; {{ 2025 }} Üniversite OBS &mdash; Bilgi İşlem Dairesi
+            </div>
+        </div>
+    </div>
+
+    <!-- Login JS -->
+    <script src="{{ url_for('static', filename='js/login.js') }}"></script>
+</body>
+</html>
