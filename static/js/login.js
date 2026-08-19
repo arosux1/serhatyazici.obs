@@ -1,59 +1,83 @@
 /* ============================================
-   OBS — Login JavaScript
-   Corporate interactions & subtle animations
+   Yağız Digital — Website interactions
    ============================================ */
 
 document.addEventListener('DOMContentLoaded', () => {
+    const slides = document.querySelectorAll('.hero-slide');
+    const dots = document.querySelectorAll('.hero-dots button');
+    const title = document.getElementById('heroTitle');
+    const description = document.getElementById('heroDescription');
 
-    /* ── Role Selector ────────────────────── */
-    const roleBtns = document.querySelectorAll('.role-btn');
-    const usernameInput = document.getElementById('username');
-    const passwordInput = document.getElementById('password');
+    const heroContent = [
+        {
+            title: 'Dijital ürünlerinizi kurumsal ölçekte tasarlıyor ve geliştiriyoruz.',
+            description: 'Yağız Digital, büyüyen şirketler için güvenli, ölçeklenebilir ve premium kullanıcı deneyimine sahip web, mobil ve bulut çözümleri üretir.'
+        },
+        {
+            title: 'Yazılım ekiplerinize hız, kalite ve sürdürülebilir mimari kazandırıyoruz.',
+            description: 'Ürün stratejisinden DevOps süreçlerine kadar modern teknoloji yığınlarıyla ölçülebilir iş sonuçları oluşturuyoruz.'
+        },
+        {
+            title: 'Markanıza yakışan premium arayüzleri güçlü altyapılarla birleştiriyoruz.',
+            description: 'Kurumsal web platformları, müşteri portalları ve veri odaklı paneller için uçtan uca teslim modeli sunuyoruz.'
+        }
+    ];
 
-    const rolePrefills = {
-        admin:    { u: 'admin',       p: 'admin123' },
-        academic: { u: 'prof.yilmaz', p: 'acad123'  },
-        student:  { u: 'ogr.001',     p: 'ogr123'   }
-    };
+    let activeSlide = 0;
+    let slideTimer;
 
-    roleBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-            roleBtns.forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
+    function showSlide(index) {
+        activeSlide = index;
+        slides.forEach((slide, slideIndex) => slide.classList.toggle('active', slideIndex === index));
+        dots.forEach((dot, dotIndex) => dot.classList.toggle('active', dotIndex === index));
 
-            const role = btn.dataset.role;
-            if (rolePrefills[role] && usernameInput.value === '') {
-                usernameInput.value = rolePrefills[role].u;
-                passwordInput.value = rolePrefills[role].p;
-                animateInput(usernameInput);
-                animateInput(passwordInput);
-            }
+        if (title && description && heroContent[index]) {
+            title.textContent = heroContent[index].title;
+            description.textContent = heroContent[index].description;
+        }
+    }
+
+    function startCarousel() {
+        slideTimer = setInterval(() => {
+            showSlide((activeSlide + 1) % slides.length);
+        }, 5000);
+    }
+
+    dots.forEach(dot => {
+        dot.addEventListener('click', () => {
+            clearInterval(slideTimer);
+            showSlide(Number(dot.dataset.slide));
+            startCarousel();
         });
     });
 
-    /* ── Toggle Password Visibility ──────── */
+    if (slides.length > 1) {
+        startCarousel();
+    }
+
+    const passwordInput = document.getElementById('password');
     const toggleBtn = document.getElementById('togglePassword');
-    if (toggleBtn) {
+    if (toggleBtn && passwordInput) {
         toggleBtn.addEventListener('click', () => {
             const isPassword = passwordInput.type === 'password';
             passwordInput.type = isPassword ? 'text' : 'password';
-            toggleBtn.querySelector('i').className = isPassword
-                ? 'fa-solid fa-eye-slash'
-                : 'fa-solid fa-eye';
+            toggleBtn.querySelector('i').className = isPassword ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
         });
     }
 
-    /* ── Form Submit — Loading State ──────── */
     const loginForm = document.getElementById('loginForm');
-    const loginBtn  = document.getElementById('loginBtn');
-
+    const loginBtn = document.getElementById('loginBtn');
+    const usernameInput = document.getElementById('username');
     if (loginForm) {
-        loginForm.addEventListener('submit', (e) => {
-            const u = usernameInput.value.trim();
-            const p = passwordInput.value;
-            if (!u || !p) {
-                e.preventDefault();
-                shakeForm();
+        loginForm.addEventListener('submit', (event) => {
+            if (!usernameInput.value.trim() || !passwordInput.value) {
+                event.preventDefault();
+                loginForm.animate([
+                    { transform: 'translateX(0)' },
+                    { transform: 'translateX(-8px)' },
+                    { transform: 'translateX(8px)' },
+                    { transform: 'translateX(0)' }
+                ], { duration: 320, easing: 'ease' });
                 return;
             }
             if (loginBtn) {
@@ -62,52 +86,4 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
-
-    /* ── Input Focus Animation ────────────── */
-    document.querySelectorAll('.input-wrap input').forEach(input => {
-        input.addEventListener('focus', () => {
-            input.closest('.input-wrap').style.transform = 'translateY(-1px)';
-        });
-        input.addEventListener('blur', () => {
-            input.closest('.input-wrap').style.transform = '';
-        });
-    });
-
-    /* ── Auto-dismiss flash alerts ────────── */
-    document.querySelectorAll('.login-alert').forEach(alert => {
-        setTimeout(() => fadeOut(alert), 4500);
-    });
-
-    /* ── Helpers ──────────────────────────── */
-    function animateInput(el) {
-        el.style.transition = 'all .25s ease';
-        el.style.transform = 'scale(.98)';
-        setTimeout(() => { el.style.transform = ''; }, 200);
-    }
-
-    function shakeForm() {
-        const card = document.querySelector('.login-form-card');
-        card.style.animation = 'none';
-        card.offsetHeight; // reflow
-        card.style.animation = 'shake .4s ease';
-    }
-
-    function fadeOut(el) {
-        el.style.transition = 'opacity .4s ease, transform .4s ease';
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(-6px)';
-        setTimeout(() => el.remove(), 400);
-    }
 });
-
-/* ── Shake Keyframe (injected) ────────────── */
-const style = document.createElement('style');
-style.textContent = `
-@keyframes shake {
-    0%,100% { transform: translateX(0); }
-    20%      { transform: translateX(-6px); }
-    40%      { transform: translateX(6px); }
-    60%      { transform: translateX(-4px); }
-    80%      { transform: translateX(4px); }
-}`;
-document.head.appendChild(style);

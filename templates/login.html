@@ -3,174 +3,199 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Giriş — OBS Öğrenci Bilgi Sistemi</title>
-    <meta name="description" content="OBS sisteme giriş yapın. Öğrenci, akademisyen ve yönetici girişi." />
+    <title>Yağız Digital — Kurumsal Yazılım ve Dijital Dönüşüm</title>
+    <meta name="description" content="Yağız Digital; kurumsal yazılım, bulut mimarisi, ürün tasarımı ve dijital dönüşüm ekipleri için premium teknoloji çözümleri üretir." />
 
     <!-- Font Awesome 6 -->
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
           crossorigin="anonymous" referrerpolicy="no-referrer" />
 
-    <!-- Login CSS -->
+    <!-- Website CSS -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}" />
 </head>
 <body>
+    <div class="site-shell">
+        <header class="site-header">
+            <a class="brand" href="#hero" aria-label="Yağız Digital ana sayfa">
+                <span class="brand-mark">YD</span>
+                <span class="brand-copy">
+                    <strong>Yağız Digital</strong>
+                    <small>Software Company</small>
+                </span>
+            </a>
 
-    <!-- ── Left Branding Panel ───────────── -->
-    <div class="login-left">
-        <div class="deco-line"></div>
-        <div class="deco-line-2"></div>
+            <nav class="main-nav" aria-label="Ana menü">
+                <a href="#services">Hizmetler</a>
+                <a href="#process">Süreç</a>
+                <a href="#projects">Çözümler</a>
+                <a href="#contact">İletişim</a>
+            </nav>
 
-        <div class="branding">
-            <div class="brand-logo">
-                <i class="fa-solid fa-university"></i>
-            </div>
-            <div class="brand-name">Üniversite <span>OBS</span></div>
-            <div class="brand-sub">Öğrenci Bilgi Sistemi</div>
+            <a class="header-cta" href="#login">
+                Müşteri Paneli
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </header>
 
-            <ul class="feature-list">
-                <li>
-                    <i class="fa-solid fa-graduation-cap"></i>
-                    Öğrenci not ve devamsızlık takibi
-                </li>
-                <li>
-                    <i class="fa-solid fa-chalkboard-user"></i>
-                    Akademisyen not girişi yönetimi
-                </li>
-                <li>
-                    <i class="fa-solid fa-chart-bar"></i>
-                    GNO ve harf notu hesaplama
-                </li>
-                <li>
-                    <i class="fa-solid fa-shield-halved"></i>
-                    Rol tabanlı güvenli erişim
-                </li>
-                <li>
-                    <i class="fa-solid fa-database"></i>
-                    Merkezi akademik veri yönetimi
-                </li>
-            </ul>
-        </div>
+        <main>
+            <section class="hero" id="hero" aria-label="Yağız Digital tanıtım görselleri">
+                <div class="hero-media" aria-hidden="true">
+                    <div class="hero-slide active" style="--image: url('https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1800&q=80');"></div>
+                    <div class="hero-slide" style="--image: url('https://images.unsplash.com/photo-1551434678-e076c223a692?auto=format&fit=crop&w=1800&q=80');"></div>
+                    <div class="hero-slide" style="--image: url('https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1800&q=80');"></div>
+                </div>
 
-        <div class="left-footer">
-            &copy; {{ 2025 }} Üniversite Bilgi İşlem Daire Başkanlığı
-        </div>
-    </div>
+                <div class="hero-content">
+                    <span class="eyebrow">Türkiye merkezli kurumsal yazılım stüdyosu</span>
+                    <h1 id="heroTitle">Dijital ürünlerinizi kurumsal ölçekte tasarlıyor ve geliştiriyoruz.</h1>
+                    <p id="heroDescription">Yağız Digital, büyüyen şirketler için güvenli, ölçeklenebilir ve premium kullanıcı deneyimine sahip web, mobil ve bulut çözümleri üretir.</p>
 
-    <!-- ── Right Login Panel ─────────────── -->
-    <div class="login-right">
-        <div class="login-card">
-
-            <div class="login-header">
-                <h2>Sisteme Giriş</h2>
-                <p>Kullanıcı bilgileriniz ile oturum açınız.</p>
-            </div>
-
-            <!-- Flash Messages -->
-            {% with messages = get_flashed_messages(with_categories=true) %}
-                {% if messages %}
-                    {% for category, message in messages %}
-                    <div class="login-alert {{ category }}">
-                        <i class="fa-solid
-                            {% if category == 'success' %}fa-circle-check
-                            {% elif category == 'danger' %}fa-circle-xmark
-                            {% elif category == 'warning' %}fa-triangle-exclamation
-                            {% else %}fa-circle-info{% endif %}"></i>
-                        {{ message }}
+                    <div class="hero-actions">
+                        <a class="btn btn-primary" href="#contact">Teklif Görüşmesi Planla</a>
+                        <a class="btn btn-secondary" href="#services">Uzmanlıkları İncele</a>
                     </div>
-                    {% endfor %}
-                {% endif %}
-            {% endwith %}
 
-            <!-- Login Form Card -->
-            <div class="login-form-card">
+                    <div class="hero-dots" role="tablist" aria-label="Tanıtım slaytları">
+                        <button class="active" type="button" data-slide="0" aria-label="1. slayt"></button>
+                        <button type="button" data-slide="1" aria-label="2. slayt"></button>
+                        <button type="button" data-slide="2" aria-label="3. slayt"></button>
+                    </div>
+                </div>
 
-                <!-- Role Selector -->
-                <div class="role-selector" id="roleSelector">
-                    <button type="button" class="role-btn" data-role="student" id="roleStudent">
-                        <i class="fa-solid fa-graduation-cap"></i>
-                        <span>Öğrenci</span>
-                    </button>
-                    <button type="button" class="role-btn active" data-role="academic" id="roleAcademic">
-                        <i class="fa-solid fa-chalkboard-user"></i>
-                        <span>Akademisyen</span>
-                    </button>
-                    <button type="button" class="role-btn" data-role="admin" id="roleAdmin">
+                <aside class="hero-card" aria-label="Öne çıkan metrikler">
+                    <span>Enterprise Delivery</span>
+                    <strong>8+ yıl</strong>
+                    <p>Finans, eğitim, SaaS ve operasyon ekipleri için uçtan uca ürün geliştirme deneyimi.</p>
+                </aside>
+            </section>
+
+            <section class="trust-strip" aria-label="Öne çıkan kabiliyetler">
+                <div><strong>Cloud-native</strong><span>AWS, Azure ve container mimarileri</span></div>
+                <div><strong>Secure by design</strong><span>Rol bazlı erişim ve denetlenebilir akışlar</span></div>
+                <div><strong>UX excellence</strong><span>Kurumsal ekipler için sade ama premium deneyim</span></div>
+            </section>
+
+            <section class="section" id="services">
+                <div class="section-heading">
+                    <span class="eyebrow">Hizmetler</span>
+                    <h2>Stratejiden canlıya alıma kadar tek ekip.</h2>
+                    <p>Hazır kurumsal template estetiğini özel yazılım uzmanlığıyla birleştirerek; satış, operasyon ve müşteri deneyimi süreçlerinizi modernleştiriyoruz.</p>
+                </div>
+
+                <div class="service-grid">
+                    <article class="service-card featured">
+                        <i class="fa-solid fa-layer-group"></i>
+                        <h3>Kurumsal Web Platformları</h3>
+                        <p>Performanslı, yönetilebilir ve çoklu entegrasyona hazır web uygulamaları geliştiriyoruz.</p>
+                    </article>
+                    <article class="service-card">
+                        <i class="fa-solid fa-cloud"></i>
+                        <h3>Bulut ve DevOps</h3>
+                        <p>CI/CD, gözlemlenebilirlik ve ölçeklenebilir altyapı kurulumlarını uçtan uca tasarlıyoruz.</p>
+                    </article>
+                    <article class="service-card">
+                        <i class="fa-solid fa-mobile-screen-button"></i>
+                        <h3>Mobil Ürünler</h3>
+                        <p>iOS ve Android için hızlı, tutarlı ve marka odaklı mobil deneyimler oluşturuyoruz.</p>
+                    </article>
+                    <article class="service-card">
                         <i class="fa-solid fa-shield-halved"></i>
-                        <span>Yönetici</span>
-                    </button>
+                        <h3>Güvenli Yazılım</h3>
+                        <p>Kimlik, yetki, veri güvenliği ve sürdürülebilir kod standartlarını projenin merkezine alıyoruz.</p>
+                    </article>
+                </div>
+            </section>
+
+            <section class="process-band" id="process">
+                <div>
+                    <span class="eyebrow">Çalışma Modeli</span>
+                    <h2>Analiz, tasarım, geliştirme ve büyüme döngüsü.</h2>
+                </div>
+                <div class="process-steps">
+                    <span>01 Keşif</span>
+                    <span>02 Mimari</span>
+                    <span>03 Sprint</span>
+                    <span>04 Yayın</span>
+                </div>
+            </section>
+
+            <section class="section split-section" id="projects">
+                <div class="project-panel">
+                    <span class="eyebrow">Çözümler</span>
+                    <h2>Şirketinizin yazılım kasını güçlendiren premium dijital ürünler.</h2>
+                    <p>CRM, müşteri portalları, veri panelleri, iç operasyon sistemleri ve özel SaaS ürünlerini marka kimliğinize uygun şekilde hayata geçiriyoruz.</p>
+                    <a class="text-link" href="#contact">Projenizi anlatın <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+                <div class="insight-card">
+                    <strong>%42</strong>
+                    <span>Ortalama süreç hızlanması</span>
+                    <p>Doğru mimari, otomasyon ve kullanıcı odaklı arayüzlerle ekiplerin tekrar eden iş yükünü azaltıyoruz.</p>
+                </div>
+            </section>
+
+            <section class="login-section" id="login">
+                <div class="login-copy">
+                    <span class="eyebrow">Müşteri ve ekip erişimi</span>
+                    <h2>Proje panelinize güvenli giriş yapın.</h2>
+                    <p>Mevcut demo hesapları üzerinden sistemi inceleyebilir, ilerleyen aşamada Yağız Digital müşteri portalı olarak konumlandırabilirsiniz.</p>
                 </div>
 
-                <!-- Form -->
-                <form id="loginForm" method="POST" action="{{ url_for('login') }}" autocomplete="off">
-
-                    <div class="input-group">
-                        <label for="username">Kullanıcı Adı</label>
-                        <div class="input-wrap">
-                            <i class="fa-solid fa-user input-icon"></i>
-                            <input type="text" id="username" name="username"
-                                   placeholder="kullanici.adi"
-                                   value="{{ request.form.get('username', '') }}"
-                                   required autocomplete="username" />
-                        </div>
+                <div class="login-card">
+                    <div class="login-header">
+                        <h3>Panel Girişi</h3>
+                        <p>Kullanıcı bilgileriniz ile oturum açınız.</p>
                     </div>
 
-                    <div class="input-group">
-                        <label for="password">Şifre</label>
-                        <div class="input-wrap" style="position:relative;">
-                            <i class="fa-solid fa-lock input-icon"></i>
-                            <input type="password" id="password" name="password"
-                                   placeholder="••••••••"
-                                   required autocomplete="current-password" />
-                            <button type="button" class="toggle-password" id="togglePassword" title="Şifreyi Göster/Gizle">
-                                <i class="fa-solid fa-eye"></i>
-                            </button>
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% if messages %}
+                            {% for category, message in messages %}
+                            <div class="login-alert {{ category }}">
+                                <i class="fa-solid {% if category == 'success' %}fa-circle-check{% elif category == 'danger' %}fa-circle-xmark{% elif category == 'warning' %}fa-triangle-exclamation{% else %}fa-circle-info{% endif %}"></i>
+                                {{ message }}
+                            </div>
+                            {% endfor %}
+                        {% endif %}
+                    {% endwith %}
+
+                    <form id="loginForm" method="POST" action="{{ url_for('login') }}" autocomplete="off">
+                        <div class="input-group">
+                            <label for="username">Kullanıcı Adı</label>
+                            <div class="input-wrap">
+                                <i class="fa-solid fa-user input-icon"></i>
+                                <input type="text" id="username" name="username" placeholder="kullanici.adi" value="{{ request.form.get('username', '') }}" required autocomplete="username" />
+                            </div>
                         </div>
-                    </div>
 
-                    <button type="submit" class="btn-login" id="loginBtn">
-                        <span class="btn-text">
-                            <i class="fa-solid fa-right-to-bracket"></i>
-                            Giriş Yap
-                        </span>
-                        <div class="spinner"></div>
-                    </button>
-                </form>
-            </div>
+                        <div class="input-group">
+                            <label for="password">Şifre</label>
+                            <div class="input-wrap">
+                                <i class="fa-solid fa-lock input-icon"></i>
+                                <input type="password" id="password" name="password" placeholder="••••••••" required autocomplete="current-password" />
+                                <button type="button" class="toggle-password" id="togglePassword" title="Şifreyi Göster/Gizle">
+                                    <i class="fa-solid fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
 
-            <!-- Demo Credentials -->
-            <div class="demo-info">
-                <div class="demo-info-title">
-                    <i class="fa-solid fa-circle-info"></i>
-                    Demo Hesapları
+                        <button type="submit" class="btn-login" id="loginBtn">
+                            <span class="btn-text"><i class="fa-solid fa-right-to-bracket"></i> Giriş Yap</span>
+                            <div class="spinner"></div>
+                        </button>
+                    </form>
                 </div>
-                <div class="demo-cred">
-                    <span class="demo-role">
-                        <i class="fa-solid fa-shield-halved"></i> Yönetici
-                    </span>
-                    <span class="demo-vals">admin / admin123</span>
-                </div>
-                <div class="demo-cred">
-                    <span class="demo-role">
-                        <i class="fa-solid fa-chalkboard-user"></i> Akademisyen
-                    </span>
-                    <span class="demo-vals">prof.yilmaz / acad123</span>
-                </div>
-                <div class="demo-cred">
-                    <span class="demo-role">
-                        <i class="fa-solid fa-graduation-cap"></i> Öğrenci
-                    </span>
-                    <span class="demo-vals">ogr.001 / ogr123</span>
-                </div>
-            </div>
+            </section>
+        </main>
 
-            <div class="login-footer">
-                &copy; {{ 2025 }} Üniversite OBS &mdash; Bilgi İşlem Dairesi
+        <footer class="site-footer" id="contact">
+            <div>
+                <strong>Yağız Digital</strong>
+                <p>Kurumsal yazılım, dijital dönüşüm ve bulut mimarisi.</p>
             </div>
-        </div>
+            <a href="mailto:hello@yagiz.digital">hello@yagiz.digital</a>
+        </footer>
     </div>
 
-    <!-- Login JS -->
     <script src="{{ url_for('static', filename='js/login.js') }}"></script>
 </body>
 </html>
